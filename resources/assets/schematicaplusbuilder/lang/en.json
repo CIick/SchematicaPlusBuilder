@@ -1,0 +1,15 @@
+{
+  "hotkey-autobuild": "Schematica Plus Builder: place held block into schematic",
+  "hotkey-layerhud": "Schematica Plus Builder: show/hide layer materials",
+  "hud-title": "Layer {0}/{1}",
+  "hud-needed": "{0} blocks still needed",
+  "hud-complete": "Layer complete",
+  "hud-have": "(have {0})",
+  "hud-more": "+{0} more block types",
+  "no-schematica": "Schematica Plus Builder: Schematica Plus is not loaded or does not expose its placement API.",
+  "no-schematic": "Autobuild: no schematic is being projected. Load one in Schematica Plus and set its position first.",
+  "no-block": "Autobuild: hold a placeable block in your active hotbar slot.",
+  "no-target": "Autobuild: nothing within reach needs {0} and has a block to place against.",
+  "failed": "Autobuild: could not place {0} ({1}).",
+  "reason-unknown": "placement was refused"
+}

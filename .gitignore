@@ -1,0 +1,7 @@
+/bin/
+/obj/
+/Releases/
+/Properties/localSettings.props
+.vs/
+.vscode/
+*.user

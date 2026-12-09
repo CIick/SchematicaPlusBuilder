@@ -1,0 +1,57 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Schematica Plus Builder: a client-side addon for Schematica Plus (modid "rustmatica").
+    The game directory comes from Properties/localSettings.props (GameDirectory) or the VINTAGE_STORY environment variable.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>12.0</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>schematicaplusbuilder</AssemblyName>
+    <RootNamespace>SchematicaPlusBuilder</RootNamespace>
+    <ModId>schematicaplusbuilder</ModId>
+    <Version>1.0.0</Version>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <Deterministic>true</Deterministic>
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+    <AnalysisLevel>latest</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+
+  <Import Project="Properties\localSettings.props" Condition="Exists('Properties\localSettings.props')" />
+
+  <PropertyGroup>
+    <GameDirectory Condition="'$(GameDirectory)' == '' or !Exists('$(GameDirectory)\VintagestoryAPI.dll')">$(VINTAGE_STORY)</GameDirectory>
+    <OutputPath>bin\$(Configuration)\Mods\$(ModId)\</OutputPath>
+    <ReleasesDir>$(MSBuildProjectDirectory)\Releases</ReleasesDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="VintagestoryAPI">
+      <HintPath>$(GameDirectory)\VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="VintagestoryLib">
+      <HintPath>$(GameDirectory)\VintagestoryLib.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="resources\modinfo.json" CopyToOutputDirectory="PreserveNewest" Link="modinfo.json" />
+    <None Include="resources\assets\**\*" CopyToOutputDirectory="PreserveNewest" Link="assets\%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <Target Name="CheckGameDirectory" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(GameDirectory)\VintagestoryAPI.dll')" Text="Vintage Story not found. Set GameDirectory in Properties\localSettings.props or the VINTAGE_STORY environment variable." />
+  </Target>
+
+  <Target Name="PackageRelease" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
+    <MakeDir Directories="$(ReleasesDir)" />
+    <Delete Files="$(ReleasesDir)\$(ModId)-$(Version).zip" />
+    <ZipDirectory SourceDirectory="$(OutputPath)" DestinationFile="$(ReleasesDir)\$(ModId)-$(Version).zip" />
+    <Message Importance="high" Text="Packaged $(ReleasesDir)\$(ModId)-$(Version).zip" />
+  </Target>
+</Project>

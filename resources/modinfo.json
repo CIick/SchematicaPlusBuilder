@@ -1,0 +1,17 @@
+{
+  "type": "code",
+  "name": "Schematica Plus Builder",
+  "modid": "schematicaplusbuilder",
+  "version": "1.0.0",
+  "description": "Addon for Schematica Plus: press a key to place the block in your hand where the projected schematic needs it, lowest supported spot first.",
+  "authors": [
+    "Schematica Plus Builder contributors"
+  ],
+  "side": "Client",
+  "requiredOnClient": true,
+  "requiredOnServer": false,
+  "dependencies": {
+    "game": "1.22.0",
+    "rustmatica": "1.0.1"
+  }
+}
