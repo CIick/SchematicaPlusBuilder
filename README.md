@@ -100,3 +100,7 @@ dotnet build .\SchematicaPlusBuilder.csproj -c Release
 
 The mod zip is written to `Releases/schematicaplusbuilder-<version>.zip`. Drop it into `VintagestoryData/Mods` next to
 Schematica Plus.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
