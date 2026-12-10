@@ -1,6 +1,6 @@
 # Schematica Plus Builder
 
-A client-side addon for [Schematica Plus](https://github.com/Poyoanon/vs_schematica) (modid `rustmatica`, 1.0.1 or newer) for
+An addon for [Schematica Plus](https://github.com/Poyoanon/vs_schematica) (modid `rustmatica`, 1.0.1 or newer) for
 Vintage Story.
 
 Hold a block, press a key, and the block is placed where the projected schematic needs it. It always picks the
@@ -16,7 +16,7 @@ The older `schematicaplus122` build (1.0.4 on the mod DB) uses a different mod i
 addon does not support it. Replace it with the GitHub build; saved schematics are stored in the same folder and carry
 over.
 
-The addon is client-side only. The server does not need it.
+Autobuild and the layer panel are client-side, so the server does not need the addon for them. Paste does need it on the server.
 
 ## Usage
 
@@ -40,6 +40,20 @@ shown layer still needs:
 
 The panel updates twice a second and follows the layer as you change it with PageUp and PageDown. Press `Ctrl+L` to hide
 or show it (rebindable under Controls). It disappears on its own when you switch Schematica Plus to all layers.
+
+## Paste (creative)
+
+`.sbuilder paste` places the whole loaded schematic at its projected position at once, like a WorldEdit import:
+
+- Rotations and mirrors you applied in Schematica Plus are kept, and block entities (chests, chiseled blocks and so
+  on) are restored.
+- All layers are pasted, whatever the layer view shows.
+- By default the schematic's whole box is cleared first, so the result matches the schematic exactly.
+  `.sbuilder paste keep` keeps world blocks where the schematic has air.
+- `.sbuilder undo` reverts the last paste. Repeat it to step further back.
+
+Paste needs the `worldedit` privilege (a singleplayer world gives you every privilege) and needs this mod on the
+server as well. In singleplayer it always is. Autobuild and the layer panel still work on servers that lack it.
 
 ## How it picks the spot
 

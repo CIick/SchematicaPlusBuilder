@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Reflection;
 using Vintagestory.API.Client;
+using Vintagestory.API.Common;
+using Vintagestory.API.Config;
 using Vintagestory.API.MathTools;
 
 namespace SchematicaPlusBuilder
@@ -113,6 +115,126 @@ namespace SchematicaPlusBuilder
             singleLayer = rendererType.GetProperty("ShowAllLayers")?.GetValue(renderer) is false;
             currentLayer = rendererType.GetProperty("CurrentLayer")?.GetValue(renderer) is int layer ? layer : 0;
             maxLayer = schematic.GetType().GetProperty("MaxY")?.GetValue(schematic) is int maxY ? maxY : 0;
+            return true;
+        }
+
+        /// <summary>
+        /// Copies the whole loaded schematic, with the rotations and mirrors applied in Schematica Plus, into a vanilla
+        /// <see cref="BlockSchematic"/>, and gets the world position of its minimum corner. All layers are exported,
+        /// whatever the layer view shows. Returns false with a reason the player can read when there is nothing to copy.
+        /// </summary>
+        public bool TryExportSchematic(out BlockSchematic? schematic, out BlockPos? origin, out string? error)
+        {
+            schematic = null;
+            origin = null;
+            if (!EnsureBound())
+            {
+                error = "Schematica Plus is not available: " + IncompatibilityReason;
+                return false;
+            }
+
+            var source = modSystem!.GetType().GetProperty("CurrentSchematic")?.GetValue(modSystem);
+            origin = (originField!.GetValue(renderer) as BlockPos)?.Copy();
+            if (source == null || origin == null)
+            {
+                error = "no schematic is being projected. Load one in Schematica Plus and set its position first.";
+                return false;
+            }
+
+            var type = source.GetType();
+            int sizeX = type.GetProperty("SizeX")?.GetValue(source) is int x ? x : 0;
+            int sizeY = type.GetProperty("SizeY")?.GetValue(source) is int y ? y : 0;
+            int sizeZ = type.GetProperty("SizeZ")?.GetValue(source) is int z ? z : 0;
+            if (type.GetProperty("Blocks")?.GetValue(source) is not IEnumerable blocks
+                || type.GetProperty("BlockCodes")?.GetValue(source) is not IDictionary<int, AssetLocation> blockCodes)
+            {
+                error = "Schematica Plus's schematic type has changed, so it cannot be copied.";
+                return false;
+            }
+
+            // Vanilla packs each coordinate into 10 bits.
+            if (sizeX <= 0 || sizeY <= 0 || sizeZ <= 0 || sizeX > 1024 || sizeY > 1024 || sizeZ > 1024)
+            {
+                error = $"the schematic size {sizeX}x{sizeY}x{sizeZ} cannot be pasted (each side must be 1 to 1024 blocks).";
+                return false;
+            }
+
+            var result = new BlockSchematic
+            {
+                GameVersion = GameVersion.ShortGameVersion,
+                SizeX = sizeX,
+                SizeY = sizeY,
+                SizeZ = sizeZ,
+            };
+
+            // All codes, not only those of placed blocks: block entities such as chiseled blocks refer to them by id.
+            foreach (var pair in blockCodes)
+            {
+                result.BlockCodes[pair.Key] = pair.Value;
+            }
+
+            if (type.GetProperty("ItemCodes")?.GetValue(source) is IDictionary<int, AssetLocation> itemCodes)
+            {
+                foreach (var pair in itemCodes)
+                {
+                    result.ItemCodes[pair.Key] = pair.Value;
+                }
+            }
+
+            PropertyInfo? px = null, py = null, pz = null, pid = null, pcode = null, pdata = null;
+            foreach (var item in blocks)
+            {
+                if (item == null)
+                {
+                    continue;
+                }
+
+                if (px == null)
+                {
+                    var itemType = item.GetType();
+                    px = itemType.GetProperty("X");
+                    py = itemType.GetProperty("Y");
+                    pz = itemType.GetProperty("Z");
+                    pid = itemType.GetProperty("BlockId");
+                    pcode = itemType.GetProperty("BlockCode");
+                    pdata = itemType.GetProperty("BlockEntityData");
+                    if (px == null || py == null || pz == null || pid == null || pcode == null)
+                    {
+                        error = "Schematica Plus's schematic block type has changed, so it cannot be copied.";
+                        return false;
+                    }
+                }
+
+                int bx = (int)px.GetValue(item)!;
+                int by = (int)py!.GetValue(item)!;
+                int bz = (int)pz!.GetValue(item)!;
+                int id = (int)pid!.GetValue(item)!;
+                string code = pcode!.GetValue(item) as string ?? string.Empty;
+                if (id == 0 || code.Length == 0 || code == "unknown")
+                {
+                    continue;
+                }
+
+                uint index = (uint)bx | ((uint)bz << 10) | ((uint)by << 20);
+                result.BlockCodes[id] = new AssetLocation(code);
+                result.Indices.Add(index);
+                result.BlockIds.Add(id);
+
+                // Schematica Plus keeps the vanilla Ascii85 block entity string, as UTF-8 bytes.
+                if (pdata?.GetValue(item) is ReadOnlyMemory<byte> data && !data.IsEmpty)
+                {
+                    result.BlockEntities[index] = System.Text.Encoding.UTF8.GetString(data.Span);
+                }
+            }
+
+            if (result.Indices.Count == 0)
+            {
+                error = "the loaded schematic has no blocks.";
+                return false;
+            }
+
+            schematic = result;
+            error = null;
             return true;
         }
 

@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <!--
-    Schematica Plus Builder: a client-side addon for Schematica Plus (modid "rustmatica").
+    Schematica Plus Builder: an addon for Schematica Plus (modid "rustmatica").
     The game directory comes from Properties/localSettings.props (GameDirectory) or the VINTAGE_STORY environment variable.
   -->
   <PropertyGroup>
@@ -11,7 +11,7 @@
     <AssemblyName>schematicaplusbuilder</AssemblyName>
     <RootNamespace>SchematicaPlusBuilder</RootNamespace>
     <ModId>schematicaplusbuilder</ModId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <GenerateDependencyFile>false</GenerateDependencyFile>
     <Deterministic>true</Deterministic>
@@ -31,6 +31,10 @@
   <ItemGroup>
     <Reference Include="VintagestoryAPI">
       <HintPath>$(GameDirectory)\VintagestoryAPI.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="protobuf-net">
+      <HintPath>$(GameDirectory)\Lib\protobuf-net.dll</HintPath>
       <Private>false</Private>
     </Reference>
     <Reference Include="VintagestoryLib">
