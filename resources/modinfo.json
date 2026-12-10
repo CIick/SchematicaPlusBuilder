@@ -2,12 +2,12 @@
   "type": "code",
   "name": "Schematica Plus Builder",
   "modid": "schematicaplusbuilder",
-  "version": "1.0.0",
-  "description": "Addon for Schematica Plus: press a key to place the block in your hand where the projected schematic needs it, lowest supported spot first.",
+  "version": "1.1.0",
+  "description": "Addon for Schematica Plus: press a key to place the block in your hand where the projected schematic needs it, lowest supported spot first. In creative, paste the whole schematic instantly.",
   "authors": [
     "CIick"
   ],
-  "side": "Client",
+  "side": "Universal",
   "requiredOnClient": true,
   "requiredOnServer": false,
   "dependencies": {
